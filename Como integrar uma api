@@ -1,0 +1,88 @@
+// Importa componentes do React Native para montar a interface
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+
+// Importa o hook useState para controlar estados
+import { useState } from 'react';
+
+// Importa a biblioteca axios para requisições HTTP
+import axios from 'axios';
+
+// Define o componente principal do aplicativo
+export default function App() {
+
+  // Cria um estado chamado "conselho"
+  // "conselho" guarda o valor atual
+  // "setConselho" é a função que atualiza esse valor
+  const [conselho, setConselho] = useState ('Espaço para o Conselho');
+  
+  // Função que busca conselho usando fetch com .then()
+  function buscarconselhoThen (){
+    
+    // Faz requisição para a API de conselhos
+    fetch('https://api.adviceslip.com/advice')
+    
+    // Converte a resposta para JSON
+    .then(response => response.json())
+    
+    // Pega o conselho e atualiza o estado
+    .then(res => setConselho(res.slip.advice))
+    
+    // Se der erro, mostra no console
+    .catch(error => console.log('Erro:', error));
+  }
+
+  // Função usando async/await para buscar conselho
+  async function buscarconselhoAsync (){
+    try{
+      // Espera a resposta da API
+      const response = await fetch (
+        'https://api.adviceslip.com/advice'
+      );
+
+      // Converte a resposta para JSON
+      const dados = await response.json()
+
+      // Atualiza o estado com o conselho recebido
+      setConselho(dados.slip.advice)
+    }
+
+    // Caso aconteça erro
+    catch (erro){
+      console.log('Erro', erro);
+    }
+  }
+
+  // Função que usa a biblioteca externa axios para buscar conselho
+  async function buscarConselhoAxios (){
+    try{
+      // Faz requisição GET usando axios
+      const response = await axios.get(
+        'https://api.adviceslip.com/advice'
+      );
+      
+      // Atualiza o estado com o conselho recebido
+      setConselho(response.data.slip.advice);
+
+    }
+
+    // Tratamento de erro
+    catch (erro) {
+      console.log('Erro', erro);
+    }
+  }
+
+  // Retorna a interface do aplicativo
+  return (
+    <View>
+
+    {/* Mostra o conselho atual na tela */}
+    <Text> {conselho} </Text>
+
+    {/* Botão que chama a função buscarconselhoThen ao clicar */}
+    <TouchableOpacity onPress = {buscarconselhoThen}>
+     <Text> Solicitar Conselho </Text>
+    </TouchableOpacity>
+
+    </View>
+ );
+}
